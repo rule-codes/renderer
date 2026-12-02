@@ -12,11 +12,17 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Renderer", targets: ["Renderer"])
+        .library(name: "Renderer", targets: ["Renderer"]),
+        .library(name: "Renderer Document", targets: ["Renderer Document"]),
+        .library(name: "Renderer Document Test Support", targets: ["Renderer Document Test Support"]),
+    ],
+    traits: [
+        .trait(name: "Byte", description: "Renderer Document: a rendered document, over Byte"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/empty", branch: "main"),
         .package(url: "https://github.com/rule-codes/pair", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
     ],
     targets: [
         .target(
@@ -29,6 +35,31 @@ let package = Package(
         .testTarget(name: "Renderer Tests", dependencies: [.target(name: "Renderer")]),
         .testTarget(name: "Renderer Empty Tests", dependencies: [.target(name: "Renderer")]),
         .testTarget(name: "Renderer Pair Tests", dependencies: [.target(name: "Renderer")]),
+        .target(
+            name: "Renderer Document",
+            dependencies: [
+                .target(name: "Renderer"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+            ],
+            path: "Sources/Renderer Document"
+        ),
+        .target(
+            name: "Renderer Document Test Support",
+            dependencies: [
+                .target(name: "Renderer Document"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+            ],
+            path: "Tests/Renderer Document Test Support"
+        ),
+        .testTarget(
+            name: "Renderer Document Tests",
+            dependencies: [
+                .target(name: "Renderer Document"),
+                .target(name: "Renderer Document Test Support"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+            ],
+            path: "Tests/Renderer Document Tests"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
