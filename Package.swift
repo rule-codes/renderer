@@ -39,7 +39,7 @@ let package = Package(
             name: "Renderer Document",
             dependencies: [
                 .target(name: "Renderer"),
-                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+                .product(name: "Byte", package: "byte"),
             ],
             path: "Sources/Renderer Document"
         ),
@@ -47,7 +47,7 @@ let package = Package(
             name: "Renderer Document Test Support",
             dependencies: [
                 .target(name: "Renderer Document"),
-                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+                .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Renderer Document Test Support"
         ),
@@ -56,7 +56,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Renderer Document"),
                 .target(name: "Renderer Document Test Support"),
-                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+                .product(name: "Byte", package: "byte"),
             ],
             path: "Tests/Renderer Document Tests"
         ),
