@@ -36,8 +36,6 @@
     extension Renderer.Document.View where Self: ~Copyable, Body == Never {
 
         static var unrendered: Never {
-            // swift-linter:disable:next fatal error outside tests
-            // REASON: The only statement of a property of type Never, which the rule exempts since rule-codes/Issues#271; the linter CI runs predates that.
             fatalError("A view whose Body is Never has no body; rendering is performed by _render")
         }
     }
