@@ -12,5 +12,5 @@
         }
     }
 
-    extension Renderer.Document.Indirect: @unsafe @unchecked Sendable where Content: Sendable & ~Copyable {}
+    extension Renderer.Document.Indirect: Sendable where Content: Sendable & ~Copyable {}
 #endif
