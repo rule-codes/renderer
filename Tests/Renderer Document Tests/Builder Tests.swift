@@ -4,19 +4,19 @@
     import Testing
 
     @Suite
-    struct BuilderTests {
+    struct `Renderer.Document.Builder Tests` {
         @Suite struct Unit {}
         @Suite struct Integration {}
     }
 
-    extension BuilderTests {
-        @Suite struct EdgeCase {}
+    extension `Renderer.Document.Builder Tests` {
+        @Suite struct `Edge Case` {}
     }
 
-    extension BuilderTests.Unit {
+    extension `Renderer.Document.Builder Tests`.Unit {
         @Test
         func `buildBlock passes through single element`() {
-            let leaf = TextLeaf("test")
+            let leaf = Fixture.Text("test")
             let result = Renderer.Document.Builder.buildBlock(leaf)
             let events = render(result)
             #expect(events == [.text("test")])
@@ -24,7 +24,7 @@
 
         @Test
         func `buildBlock creates _Tuple from two elements`() {
-            let tuple = Renderer.Document.Builder.buildBlock(TextLeaf("a"), TextLeaf("b"))
+            let tuple = Renderer.Document.Builder.buildBlock(Fixture.Text("a"), Fixture.Text("b"))
             let events = render(tuple)
             #expect(events == [.text("a"), .text("b")])
         }
@@ -33,7 +33,7 @@
         func `a _Tuple is one reference whatever its elements hold`() {
             struct Wide: Renderer.Document.View {
                 var words = (0, 1, 2, 3, 4, 5, 6, 7)
-                var body: TextLeaf { TextLeaf("w") }
+                var body: Fixture.Text { Fixture.Text("w") }
             }
             let tuple = Renderer.Document.Builder.buildBlock(Wide(), Wide())
             #expect(MemoryLayout.size(ofValue: tuple) == MemoryLayout<Int>.size)
@@ -43,11 +43,11 @@
         @Test
         func `buildBlock creates _Tuple from five elements`() {
             let tuple = Renderer.Document.Builder.buildBlock(
-                TextLeaf("1"),
-                TextLeaf("2"),
-                TextLeaf("3"),
-                TextLeaf("4"),
-                TextLeaf("5")
+                Fixture.Text("1"),
+                Fixture.Text("2"),
+                Fixture.Text("3"),
+                Fixture.Text("4"),
+                Fixture.Text("5")
             )
             let events = render(tuple)
             #expect(events.count == 5)
@@ -57,20 +57,20 @@
 
         @Test
         func `buildOptional passes through some value`() {
-            let result = Renderer.Document.Builder.buildOptional(TextLeaf("present"))
+            let result = Renderer.Document.Builder.buildOptional(Fixture.Text("present"))
             #expect(result != nil)
         }
 
         @Test
         func `buildOptional passes through nil`() {
-            let result: TextLeaf? = Renderer.Document.Builder.buildOptional(nil)
+            let result: Fixture.Text? = Renderer.Document.Builder.buildOptional(nil)
             #expect(result == nil)
         }
 
         @Test
         func `buildEither first creates first case`() {
-            let result: Renderer.Document.Conditional<TextLeaf, TextLeaf> =
-                Renderer.Document.Builder.buildEither(first: TextLeaf("first"))
+            let result: Renderer.Document.Conditional<Fixture.Text, Fixture.Text> =
+                Renderer.Document.Builder.buildEither(first: Fixture.Text("first"))
             if case .first(let v) = result {
                 let events = render(v)
                 #expect(events == [.text("first")])
@@ -81,8 +81,8 @@
 
         @Test
         func `buildEither second creates second case`() {
-            let result: Renderer.Document.Conditional<TextLeaf, TextLeaf> =
-                Renderer.Document.Builder.buildEither(second: TextLeaf("second"))
+            let result: Renderer.Document.Conditional<Fixture.Text, Fixture.Text> =
+                Renderer.Document.Builder.buildEither(second: Fixture.Text("second"))
             if case .second(let v) = result {
                 let events = render(v)
                 #expect(events == [.text("second")])
@@ -93,13 +93,13 @@
 
         @Test
         func `buildArray passes through array`() {
-            let items = [TextLeaf("a"), TextLeaf("b"), TextLeaf("c")]
+            let items = [Fixture.Text("a"), Fixture.Text("b"), Fixture.Text("c")]
             let result = Renderer.Document.Builder.buildArray(items)
             #expect(result.count == 3)
         }
     }
 
-    extension BuilderTests.EdgeCase {
+    extension `Renderer.Document.Builder Tests`.`Edge Case` {
         @Test
         func `buildBlock with single Empty produces no events`() {
             let result = Renderer.Document.Builder.buildBlock(Renderer.Document.Empty())
@@ -109,25 +109,25 @@
 
         @Test
         func `buildOptional nil renders no events`() {
-            let opt: TextLeaf? = nil
+            let opt: Fixture.Text? = nil
             let events = render(opt)
             #expect(events.isEmpty)
         }
 
         @Test
         func `buildArray empty collection produces no events`() {
-            let result = Renderer.Document.Builder.buildArray([TextLeaf]())
+            let result = Renderer.Document.Builder.buildArray([Fixture.Text]())
             let events = render(result)
             #expect(events.isEmpty)
         }
     }
 
-    extension BuilderTests.Integration {
+    extension `Renderer.Document.Builder Tests`.Integration {
         @Test
         func `builder closure with two elements renders in order`() {
-            let view = buildContent {
-                TextLeaf("a")
-                TextLeaf("b")
+            let view = build {
+                Fixture.Text("a")
+                Fixture.Text("b")
             }
             let events = render(view)
             #expect(events == [.text("a"), .text("b")])
@@ -136,11 +136,11 @@
         @Test
         func `builder closure with if-else renders correct branch`() {
             let flag = true
-            let view = buildContent {
+            let view = build {
                 if flag {
-                    TextLeaf("yes")
+                    Fixture.Text("yes")
                 } else {
-                    TextLeaf("no")
+                    Fixture.Text("no")
                 }
             }
             let events = render(view)
@@ -150,9 +150,9 @@
         @Test
         func `builder closure with optional renders when present`() {
             let value: String? = "here"
-            let view = buildContent {
+            let view = build {
                 if let value {
-                    TextLeaf(value)
+                    Fixture.Text(value)
                 }
             }
             let events = render(view)
@@ -162,9 +162,9 @@
         @Test
         func `builder closure with optional renders nothing when nil`() {
             let value: String? = nil
-            let view = buildContent {
+            let view = build {
                 if let value {
-                    TextLeaf(value)
+                    Fixture.Text(value)
                 }
             }
             let events = render(view)
@@ -174,9 +174,9 @@
         @Test
         func `builder closure with for loop renders all elements`() {
             let items = ["x", "y", "z"]
-            let view = buildContent {
+            let view = build {
                 for item in items {
-                    TextLeaf(item)
+                    Fixture.Text(item)
                 }
             }
             let events = render(view)
@@ -185,22 +185,22 @@
 
         @Test
         func `builder closure with fifteen elements renders all in order`() {
-            let view = buildContent {
-                TextLeaf("1")
-                TextLeaf("2")
-                TextLeaf("3")
-                TextLeaf("4")
-                TextLeaf("5")
-                TextLeaf("6")
-                TextLeaf("7")
-                TextLeaf("8")
-                TextLeaf("9")
-                TextLeaf("10")
-                TextLeaf("11")
-                TextLeaf("12")
-                TextLeaf("13")
-                TextLeaf("14")
-                TextLeaf("15")
+            let view = build {
+                Fixture.Text("1")
+                Fixture.Text("2")
+                Fixture.Text("3")
+                Fixture.Text("4")
+                Fixture.Text("5")
+                Fixture.Text("6")
+                Fixture.Text("7")
+                Fixture.Text("8")
+                Fixture.Text("9")
+                Fixture.Text("10")
+                Fixture.Text("11")
+                Fixture.Text("12")
+                Fixture.Text("13")
+                Fixture.Text("14")
+                Fixture.Text("15")
             }
             let events = render(view)
             #expect(events.count == 15)
@@ -213,14 +213,14 @@
         func `builder closure with mixed control flow`() {
             let showHeader = true
             let items = ["a", "b"]
-            let view = buildContent {
+            let view = build {
                 if showHeader {
-                    TextLeaf("header")
+                    Fixture.Text("header")
                 }
                 for item in items {
-                    TextLeaf(item)
+                    Fixture.Text(item)
                 }
-                TextLeaf("footer")
+                Fixture.Text("footer")
             }
             let events = render(view)
             #expect(

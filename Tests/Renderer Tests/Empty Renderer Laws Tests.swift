@@ -38,9 +38,33 @@ extension `Empty Renderer Laws Tests` {
             #expect(context.total == 7)
         }
 
-        struct ScopedContent: Renderer.Renderable {
+        @Test func `Empty forwards a scoped context unchanged`() {
+            let values = [3]
+            var context = Scoped.Context(values.span)
+            let input = Empty<Scoped.Content>()
+
+            Empty<Scoped.Content>.Renderer().render(input, into: &context)
+            input.render(into: &context)
+
+            #expect(context.total == 7)
+            #expect(context.values[0] == 3)
+        }
+    }
+}
+
+extension `Empty Renderer Laws Tests` {
+    enum Scoped {
+        struct Context: ~Copyable, ~Escapable {
+            let values: Span<Int>
+            var total = 7
+
+            @_lifetime(copy values)
+            init(_ values: Span<Int>) { self.values = values }
+        }
+
+        struct Content: Renderer.Renderable {
             struct Renderer: Renderer::Renderer.`Protocol` {
-                func render(_ input: borrowing ScopedContent, into context: inout EmptyScopedContext) {
+                func render(_ input: borrowing Content, into context: inout Context) {
                     Issue.record("Empty invoked an element renderer")
                     context.total += 1
                 }
@@ -51,25 +75,5 @@ extension `Empty Renderer Laws Tests` {
                 return Renderer()
             }
         }
-
-        @Test func `Empty forwards a scoped context unchanged`() {
-            let values = [3]
-            var context = EmptyScopedContext(values.span)
-            let input = Empty<ScopedContent>()
-
-            Empty<ScopedContent>.Renderer().render(input, into: &context)
-            input.render(into: &context)
-
-            #expect(context.total == 7)
-            #expect(context.values[0] == 3)
-        }
     }
-}
-
-struct EmptyScopedContext: ~Copyable, ~Escapable {
-    let values: Span<Int>
-    var total = 7
-
-    @_lifetime(copy values)
-    init(_ values: Span<Int>) { self.values = values }
 }

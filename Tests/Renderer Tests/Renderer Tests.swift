@@ -5,7 +5,7 @@ enum `Renderer Tests` {}
 
 extension `Renderer Tests` {
     @Suite struct `Renderers reuse operations across inputs and mutate supplied contexts` {
-        struct DecoratedText: Renderer.`Protocol` {
+        struct Prefixed: Renderer.`Protocol` {
             let prefix: String
             func render(_ input: borrowing String, into context: inout String) { context += prefix + input }
         }
@@ -15,14 +15,16 @@ extension `Renderer Tests` {
             func render(_ input: borrowing Int, into context: inout [Int]) { context.append(input + offset) }
         }
 
-        struct OwnedInput: ~Copyable { let value: String }
-        struct OwnedRenderer: ~Copyable, Renderer.`Protocol` {
-            borrowing func render(_ input: borrowing OwnedInput, into context: inout String) { context += input.value }
+        enum Owned {
+            struct Input: ~Copyable { let value: String }
+            struct Writer: ~Copyable, Renderer.`Protocol` {
+                borrowing func render(_ input: borrowing Input, into context: inout String) { context += input.value }
+            }
         }
         fileprivate struct OwnedContext: ~Copyable { var count = 0 }
 
         @Test func `An operation is independent of an input instance`() {
-            let renderer = DecoratedText(prefix: "[")
+            let renderer = Prefixed(prefix: "[")
             var context = ""
             renderer.render("a", into: &context)
             renderer.render("b", into: &context)
@@ -38,8 +40,8 @@ extension `Renderer Tests` {
         }
 
         @Test func `Noncopyable inputs and renderers are borrowed`() {
-            let renderer = OwnedRenderer()
-            let input = OwnedInput(value: "a")
+            let renderer = Owned.Writer()
+            let input = Owned.Input(value: "a")
             var context = ""
             renderer.render(input, into: &context)
             renderer.render(input, into: &context)

@@ -26,7 +26,7 @@
             let state = Renderer.Document.Recording.State()
             var context = Renderer.Document.Context.recording(into: state)
             context.open(push: .identity(Renderer.Document.Identity(7)), pop: .identity)
-            context.render(TextLeaf("row"))
+            context.render(Fixture.Text("row"))
             #expect(
                 state.events == [
                     .pushIdentity(Renderer.Document.Identity(7)),
@@ -47,7 +47,7 @@
         func `rows render in order, each inside its identity`() {
             let state = Renderer.Document.Recording.State()
             var context = Renderer.Document.Context.recording(into: state)
-            context.render(Renderer.Document.ForEach(["a", "b"], id: { $0 }) { TextLeaf($0) })
+            context.render(Renderer.Document.ForEach(["a", "b"], id: \.self) { Fixture.Text($0) })
             #expect(
                 state.events == [
                     .pushIdentity(Renderer.Document.Identity("a")),
@@ -64,7 +64,7 @@
         func `an empty collection renders nothing`() {
             let state = Renderer.Document.Recording.State()
             var context = Renderer.Document.Context.recording(into: state)
-            context.render(Renderer.Document.ForEach([String](), id: { $0 }) { TextLeaf($0) })
+            context.render(Renderer.Document.ForEach([String](), id: \.self) { Fixture.Text($0) })
             #expect(state.events.isEmpty)
         }
     }

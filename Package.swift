@@ -17,7 +17,7 @@ let package = Package(
         .library(name: "Renderer Document Test Support", targets: ["Renderer Document Test Support"]),
     ],
     traits: [
-        .trait(name: "Byte", description: "Renderer Document: a rendered document, over Byte"),
+        .trait(name: "Byte", description: "Renderer Document: a rendered document, over Byte")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/empty", branch: "main"),
@@ -33,8 +33,6 @@ let package = Package(
             ]
         ),
         .testTarget(name: "Renderer Tests", dependencies: [.target(name: "Renderer")]),
-        .testTarget(name: "Renderer Empty Tests", dependencies: [.target(name: "Renderer")]),
-        .testTarget(name: "Renderer Pair Tests", dependencies: [.target(name: "Renderer")]),
         .target(
             name: "Renderer Document",
             dependencies: [
@@ -45,10 +43,7 @@ let package = Package(
         ),
         .target(
             name: "Renderer Document Test Support",
-            dependencies: [
-                .target(name: "Renderer Document"),
-                .product(name: "Byte", package: "byte"),
-            ],
+            dependencies: [.target(name: "Renderer Document")],
             path: "Tests/Renderer Document Test Support"
         ),
         .testTarget(
@@ -64,7 +59,7 @@ let package = Package(
     swiftLanguageModes: [.v6]
 )
 
-for target in package.targets where ![.system, .binary, .plugin].contains(target.type) {
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
     target.swiftSettings =
         (target.swiftSettings ?? []) + [
             .strictMemorySafety(),

@@ -5,18 +5,18 @@
     import Testing
 
     @Suite
-    struct ContextTests {
+    struct `Renderer.Document.Context Tests` {
         @Suite struct Unit {}
         @Suite struct Integration {}
     }
 
-    extension ContextTests {
-        @Suite struct EdgeCase {}
+    extension `Renderer.Document.Context Tests` {
+        @Suite struct `Edge Case` {}
 
         @Suite struct Interpret {}
     }
 
-    extension ContextTests.Unit {
+    extension `Renderer.Document.Context Tests`.Unit {
         @Test
         func `text appends text event`() {
             let state = Renderer.Document.Recording.State()
@@ -226,7 +226,7 @@
         }
     }
 
-    extension ContextTests.EdgeCase {
+    extension `Renderer.Document.Context Tests`.`Edge Case` {
         @Test
         func `empty string text event is preserved`() {
             let state = Renderer.Document.Recording.State()
@@ -287,7 +287,7 @@
         }
     }
 
-    extension ContextTests.Integration {
+    extension `Renderer.Document.Context Tests`.Integration {
         @Test
         func `multiple events preserve insertion order`() {
             let state = Renderer.Document.Recording.State()
@@ -393,7 +393,7 @@
         }
     }
 
-    extension ContextTests.Interpret {
+    extension `Renderer.Document.Context Tests`.Interpret {
         @Test
         func `interpret text action`() {
             let state = Renderer.Document.Recording.State()
@@ -559,15 +559,15 @@
         }
     }
 
-    extension ContextTests.Integration {
+    extension `Renderer.Document.Context Tests`.Integration {
         @Test
         func `nested render leaves the outer render's pending work in place`() {
-            let view = BlockWrapper(role: .paragraph) {
-                NestedRenderLeaf(tail: "tail") {
-                    TextLeaf("i1")
-                    TextLeaf("i2")
+            let view = Fixture.Block(role: .paragraph) {
+                Fixture.Nested(tail: "tail") {
+                    Fixture.Text("i1")
+                    Fixture.Text("i2")
                 }
-                TextLeaf("after")
+                Fixture.Text("after")
             }
             #expect(
                 render(view) == [

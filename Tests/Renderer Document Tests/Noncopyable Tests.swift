@@ -20,15 +20,15 @@
     }
 
     @Suite
-    struct NonCopyableTests {
+    struct `Noncopyable Tests` {
         @Suite struct Unit {}
     }
 
-    extension NonCopyableTests {
-        @Suite struct EdgeCase {}
+    extension `Noncopyable Tests` {
+        @Suite struct `Edge Case` {}
     }
 
-    extension NonCopyableTests.Unit {
+    extension `Noncopyable Tests`.Unit {
         @Test
         func `Pair renders two noncopyable views`() {
             let pair = Renderer.Document.Pair(
@@ -57,8 +57,8 @@
 
         @Test
         func `Conditional with copyable types is copyable`() {
-            let original: Renderer.Document.Conditional<TextLeaf, TextLeaf> =
-                .first(TextLeaf("copyable"))
+            let original: Renderer.Document.Conditional<Fixture.Text, Fixture.Text> =
+                .first(Fixture.Text("copyable"))
             let copied = original
             let events = render(copied)
             #expect(events == [.text("copyable")])
@@ -67,8 +67,8 @@
         @Test
         func `Pair with copyable types is copyable`() {
             let original = Renderer.Document.Pair(
-                first: TextLeaf("a"),
-                second: TextLeaf("b")
+                first: Fixture.Text("a"),
+                second: Fixture.Text("b")
             )
             let copied = original
             let events = render(copied)
@@ -89,11 +89,11 @@
         }
     }
 
-    extension NonCopyableTests.EdgeCase {
+    extension `Noncopyable Tests`.`Edge Case` {
         @Test
         func `Pair with mixed copyable and noncopyable`() {
             let view = Renderer.Document.Pair(
-                first: TextLeaf("copyable"),
+                first: Fixture.Text("copyable"),
                 second: NonCopyableLeaf("noncopyable")
             )
             let events = render(view)
@@ -102,7 +102,7 @@
 
         @Test
         func `Conditional with first noncopyable and second copyable`() {
-            let cond = Renderer.Document.Conditional<NonCopyableLeaf, TextLeaf>
+            let cond = Renderer.Document.Conditional<NonCopyableLeaf, Fixture.Text>
                 .first(NonCopyableLeaf("nc"))
             let events = render(cond)
             #expect(events == [.text("nc")])

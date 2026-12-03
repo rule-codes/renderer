@@ -7,26 +7,28 @@ extension `Pair Renderer Tests` {
     @Suite struct `Pair renderer contracts` {
         enum Failure: Swift.Error, Equatable { case stopped }
 
-        struct DecoratedText: Renderer.`Protocol` {
+        struct Prefixed: Renderer.`Protocol` {
             let prefix: String
             func render(_ input: borrowing String, into context: inout String) { context += prefix + input }
         }
 
-        struct OwnedInput: ~Copyable { let value: String }
-        struct OwnedRenderer: ~Copyable, Renderer.`Protocol` {
-            borrowing func render(_ input: borrowing OwnedInput, into context: inout String) { context += input.value }
+        enum Owned {
+            struct Input: ~Copyable { let value: String }
+            struct Writer: ~Copyable, Renderer.`Protocol` {
+                borrowing func render(_ input: borrowing Input, into context: inout String) { context += input.value }
+            }
         }
 
         @Test func `A pair preserves operation order`() {
             var context = ""
-            Pair(DecoratedText(prefix: "a"), DecoratedText(prefix: "b")).render("!", into: &context)
+            Pair(Prefixed(prefix: "a"), Prefixed(prefix: "b")).render("!", into: &context)
             #expect(context == "a!b!")
         }
 
         @Test func `Composition is associative`() {
-            let a = DecoratedText(prefix: "a")
-            let b = DecoratedText(prefix: "b")
-            let c = DecoratedText(prefix: "c")
+            let a = Prefixed(prefix: "a")
+            let b = Prefixed(prefix: "b")
+            let c = Prefixed(prefix: "c")
             var left = ""
             var right = ""
             Pair(Pair(a, b), c).render("!", into: &left)
@@ -49,8 +51,8 @@ extension `Pair Renderer Tests` {
         }
 
         @Test func `Noncopyable inputs and renderers are borrowed`() {
-            let renderer = Pair(OwnedRenderer(), OwnedRenderer())
-            let input = OwnedInput(value: "a")
+            let renderer = Pair(Owned.Writer(), Owned.Writer())
+            let input = Owned.Input(value: "a")
             var context = ""
             renderer.render(input, into: &context)
             renderer.render(input, into: &context)

@@ -2,12 +2,13 @@ public import Empty
 
 extension Empty where Element: Renderer::Renderer.Renderable & ~Copyable {
     public struct Renderer: Renderer::Renderer.`Protocol` {
-        public typealias Input = Empty<Element>
-        public typealias Context = Element.Operation.Context
-        public typealias Failure = Element.Operation.Failure
-
         public init() {}
-
-        public borrowing func render(_ input: borrowing Input, into context: inout Context) throws(Failure) {}
     }
+}
+
+extension Empty.Renderer where Element: ~Copyable {
+    public borrowing func render(
+        _ input: borrowing Empty<Element>,
+        into context: inout Element.Operation.Context
+    ) throws(Element.Operation.Failure) {}
 }

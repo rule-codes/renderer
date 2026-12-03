@@ -21,7 +21,7 @@ extension `Pair Renderer Composition Tests` {
             _ renderer: borrowing R,
             into context: inout [Int]
         ) -> Failure? where R.Input == Int, R.Context == [Int], R.Failure == Failure {
-            do {
+            do throws(Failure) {
                 try renderer.render(10, into: &context)
                 return nil
             } catch {

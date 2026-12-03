@@ -52,14 +52,14 @@ extension `Pair Renderer Empty Tests` {
             var left = Context()
             var right = Context()
 
-            do {
+            do throws(Failure) {
                 try Pair(empty, effect).render(input, into: &left)
                 Issue.record("Expected a rendering failure")
             } catch {
                 let failure: Failure = error
                 #expect(failure == .stopped)
             }
-            do {
+            do throws(Failure) {
                 try Pair(effect, empty).render(input, into: &right)
                 Issue.record("Expected a rendering failure")
             } catch {

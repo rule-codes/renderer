@@ -67,11 +67,11 @@ extension `Renderer Ownership Tests` {
         @Test func `Array and optional adapters accept scoped inputs and contexts`() {
             let values = [3, 7]
             let input = values.span
-            var context = ScopedContext(values.span)
-            let witness = Renderer.Witness<Span<Int>, ScopedContext, Never> { input, context in
+            var context = Scoped.Context(values.span)
+            let witness = Renderer.Witness<Span<Int>, Scoped.Context, Never> { input, context in
                 context.total += input[0] + context.values[1]
             }
-            let optional: Renderer.Witness<Span<Int>, ScopedContext, Never>? = witness
+            let optional: Renderer.Witness<Span<Int>, Scoped.Context, Never>? = witness
 
             [witness, witness].render(input, into: &context)
             optional.render(input, into: &context)
@@ -80,22 +80,10 @@ extension `Renderer Ownership Tests` {
             #expect(input[0] == 3)
         }
 
-        struct ScopedContent: Renderer.Renderable {
-            let value: Int
-
-            struct Renderer: Renderer::Renderer.`Protocol` {
-                func render(_ input: borrowing ScopedContent, into context: inout ScopedContext) {
-                    context.total += input.value + context.values[0]
-                }
-            }
-
-            static var renderer: Renderer { Renderer() }
-        }
-
         @Test func `Renderable forwards a scoped context to its associated operation`() {
             let values = [3]
-            var context = ScopedContext(values.span)
-            let content = ScopedContent(value: 4)
+            var context = Scoped.Context(values.span)
+            let content = Scoped.Content(value: 4)
 
             content.render(into: &context)
             content.render(into: &context)
@@ -105,10 +93,26 @@ extension `Renderer Ownership Tests` {
     }
 }
 
-struct ScopedContext: ~Copyable, ~Escapable {
-    let values: Span<Int>
-    var total = 0
+extension `Renderer Ownership Tests` {
+    enum Scoped {
+        struct Context: ~Copyable, ~Escapable {
+            let values: Span<Int>
+            var total = 0
 
-    @_lifetime(copy values)
-    init(_ values: Span<Int>) { self.values = values }
+            @_lifetime(copy values)
+            init(_ values: Span<Int>) { self.values = values }
+        }
+
+        struct Content: Renderer.Renderable {
+            let value: Int
+
+            struct Renderer: Renderer::Renderer.`Protocol` {
+                func render(_ input: borrowing Content, into context: inout Context) {
+                    context.total += input.value + context.values[0]
+                }
+            }
+
+            static var renderer: Renderer { Renderer() }
+        }
+    }
 }

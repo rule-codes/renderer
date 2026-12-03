@@ -8,12 +8,12 @@
     }
 
     @Suite
-    struct Tests {
+    struct `Renderer.Document.Indirect Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
     }
 
-    extension Tests.Unit {
+    extension `Renderer.Document.Indirect Tests`.Unit {
 
         @Test
         func `Indirect over Sendable content crosses an isolation boundary`() async {
@@ -24,7 +24,7 @@
         }
     }
 
-    extension Tests.`Edge Case` {
+    extension `Renderer.Document.Indirect Tests`.`Edge Case` {
 
         @Test
         func `Indirect over non-Sendable content remains usable within a single isolation domain`() {
