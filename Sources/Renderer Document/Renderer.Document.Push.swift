@@ -49,6 +49,18 @@
             _inline(role, style)
         }
 
+        @inlinable public func list(kind: Renderer.Document.Semantic.List) { _list(kind, nil) }
+
+        /// A list whose first item has the number `start`.
+        @inlinable public func list(kind: Renderer.Document.Semantic.List, start: some BinaryInteger) {
+            _list(kind, Int(clamping: start))
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "use list(kind:) for no start and list(kind:start:) with a number; an optional start is unwrapped first"
+        )
         @inlinable public func list(kind: Renderer.Document.Semantic.List, start: Int?) { _list(kind, start) }
 
         @inlinable public func item() { _item() }
@@ -59,10 +71,29 @@
 
         @inlinable public func element(
             tagName: String,
+            display: Renderer.Document.Element.Display,
+            kind: Renderer.Document.Element.Kind,
+            whitespace: Renderer.Document.Element.Whitespace
+        ) { _element(tagName, display == .block, kind == .void, whitespace == .preserved) }
+
+        @available(
+            *,
+            deprecated,
+            message: "rewrite: element(tagName: $0, display: $1 ? .block : .inline, kind: $2 ? .void : .normal, whitespace: $3 ? .preserved : .collapsed)"
+        )
+        @inlinable public func element(
+            tagName: String,
             block isBlock: Bool,
             void isVoid: Bool,
             preformatted: Bool
-        ) { _element(tagName, isBlock, isVoid, preformatted) }
+        ) {
+            element(
+                tagName: tagName,
+                display: isBlock ? .block : .inline,
+                kind: isVoid ? .void : .normal,
+                whitespace: preformatted ? .preserved : .collapsed
+            )
+        }
 
         @inlinable public func style() { _style() }
 

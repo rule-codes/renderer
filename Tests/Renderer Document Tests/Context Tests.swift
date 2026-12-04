@@ -152,7 +152,7 @@
         func `unordered list kind is recorded`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.list(kind: .unordered, start: nil)
+            ctx.push.list(kind: .unordered)
             #expect(state.events[0] == .pushList(kind: .unordered, start: nil))
         }
 
@@ -169,8 +169,8 @@
         func `pushElement and popElement pair correctly`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.element(tagName: "section", block: true, void: false, preformatted: false)
-            ctx.pop.element(block: true)
+            ctx.push.element(tagName: "section", display: .block, kind: .normal, whitespace: .collapsed)
+            ctx.pop.element(display: .block)
             #expect(
                 state.events == [
                     .pushElement(tagName: "section", isBlock: true, isVoid: false, isPreElement: false),
@@ -256,7 +256,7 @@
         func `ordered list with nil start`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.list(kind: .ordered, start: nil)
+            ctx.push.list(kind: .ordered)
             #expect(state.events[0] == .pushList(kind: .ordered, start: nil))
         }
 
@@ -264,7 +264,7 @@
         func `void element records all flags`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.element(tagName: "br", block: false, void: true, preformatted: false)
+            ctx.push.element(tagName: "br", display: .inline, kind: .void, whitespace: .collapsed)
             #expect(
                 state.events == [
                     .pushElement(tagName: "br", isBlock: false, isVoid: true, isPreElement: false)
@@ -276,8 +276,8 @@
         func `preformatted element records flag`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.element(tagName: "pre", block: true, void: false, preformatted: true)
-            ctx.pop.element(block: true)
+            ctx.push.element(tagName: "pre", display: .block, kind: .normal, whitespace: .preserved)
+            ctx.pop.element(display: .block)
             #expect(
                 state.events == [
                     .pushElement(tagName: "pre", isBlock: true, isVoid: false, isPreElement: true),
@@ -332,7 +332,7 @@
         func `list with items structure`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
-            ctx.push.list(kind: .unordered, start: nil)
+            ctx.push.list(kind: .unordered)
             ctx.push.item()
             ctx.text("item 1")
             ctx.pop.item()

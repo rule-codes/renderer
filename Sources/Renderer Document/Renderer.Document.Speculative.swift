@@ -1,4 +1,5 @@
 #if Byte
+    public import Cardinal
     public import Renderer
 
     extension Renderer.Document {
@@ -20,6 +21,10 @@
     extension Renderer.Document.Speculative {
         @inlinable public func begin() { _begin() }
 
+        /// Checks that at least `minimum` is left.
+        @inlinable public func check(minimum: Cardinal) { _check(Int(clamping: minimum)) }
+
+        @available(*, deprecated, message: "rewrite: check(minimum: Cardinal(UInt(clamping: $0)))")
         @inlinable public func check(fit minimumRequired: Int) { _check(minimumRequired) }
     }
 #endif

@@ -136,7 +136,10 @@
                 switch push {
                 case .block(let role, let style): self.push.block(role: role, style: style)
                 case .inline(let role, let style): self.push.inline(role: role, style: style)
-                case .list(let kind, let start): self.push.list(kind: kind, start: start)
+
+                case .list(let kind, let start):
+                    if let start { self.push.list(kind: kind, start: start) } else { self.push.list(kind: kind) }
+
                 case .item: self.push.item()
                 case .link(let destination): self.push.link(destination)
                 case .attributes: self.push.attributes()
@@ -144,9 +147,9 @@
                 case .element(let tagName, let isBlock, let isVoid, let isPreElement):
                     self.push.element(
                         tagName: tagName,
-                        block: isBlock,
-                        void: isVoid,
-                        preformatted: isPreElement
+                        display: isBlock ? .block : .inline,
+                        kind: isVoid ? .void : .normal,
+                        whitespace: isPreElement ? .preserved : .collapsed
                     )
 
                 case .style: self.push.style()
@@ -161,7 +164,7 @@
                 case .item: self.pop.item()
                 case .link: self.pop.link()
                 case .attributes: self.pop.attributes()
-                case .element(let isBlock): self.pop.element(block: isBlock)
+                case .element(let isBlock): self.pop.element(display: isBlock ? .block : .inline)
                 case .style: self.pop.style()
                 case .identity: self.pop.identity()
                 }

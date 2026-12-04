@@ -51,7 +51,10 @@
 
         @inlinable public func attributes() { _attributes() }
 
-        @inlinable public func element(block isBlock: Bool) { _element(isBlock) }
+        @inlinable public func element(display: Renderer.Document.Element.Display) { _element(display == .block) }
+
+        @available(*, deprecated, message: "rewrite: element(display: $0 ? .block : .inline)")
+        @inlinable public func element(block isBlock: Bool) { element(display: isBlock ? .block : .inline) }
 
         @inlinable public func style() { _style() }
 

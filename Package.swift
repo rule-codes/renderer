@@ -23,6 +23,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/empty", branch: "main"),
         .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -38,6 +39,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Renderer"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
             ],
             path: "Sources/Renderer Document"
         ),
