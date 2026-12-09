@@ -1,6 +1,6 @@
 # renderer
 
-Use this package when a value must be written into a target the caller owns, such as a string, a byte buffer, an event log, or a `~Copyable` or `~Escapable` context, by an operation kept apart from the value. Start from ``Renderer.`Protocol` `` for the operation, `Renderer.Renderable` for a type that names its own operation, and `Renderer.Witness` for an operation made from a closure. To build a document from views and replay it to a backend as push, pop, text and break calls, use swift-renderer-document.
+Use this package when a value must be written into a target the caller owns, such as a string, a byte buffer, an event log, or a `~Copyable` or `~Escapable` context, by an operation kept apart from the value. Start from ``Renderer.`Protocol` `` for the operation, `Renderer.Renderable` for a type that names its own operation, and `Renderer.Witness` for an operation made from a closure. To build a document from views and replay it to a backend as push, pop, text and break calls, use Renderer Document.
 
 ## Laws
 
