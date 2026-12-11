@@ -1,16 +1,11 @@
 #if Byte
     public import Renderer
 
-    // WHY: full Swift only. Embedded Swift cannot specialize on a parameter pack's elements, so its builder
-    // nests Renderer.Document.Pair instead (rule-codes/renderer#2).
     #if !hasFeature(Embedded)
         extension Renderer.Document {
 
             public struct _Tuple<each Content> {
 
-                // WHY: the children live in one heap box, so a view that holds a block of several views
-                // stores one reference, and building a page does not copy every child at every level of
-                // nesting on the thread's stack (rule-codes/html-render#13).
                 @usableFromInline
                 let storage: Renderer.Document.Indirect<(repeat each Content)>
 

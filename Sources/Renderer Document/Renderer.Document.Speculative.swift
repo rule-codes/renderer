@@ -21,7 +21,6 @@
     extension Renderer.Document.Speculative {
         @inlinable public func begin() { _begin() }
 
-        /// Checks that at least `minimum` is left.
         @inlinable public func check(minimum: Cardinal) { _check(Int(clamping: minimum)) }
 
         @available(*, deprecated, message: "rewrite: check(minimum: Cardinal(UInt(clamping: $0)))")

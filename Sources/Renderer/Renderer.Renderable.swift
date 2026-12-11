@@ -1,5 +1,4 @@
 extension Renderer {
-    /// A type that names its own operation: `renderer` writes a value of the type into its context.
     public protocol Renderable: ~Copyable {
         associatedtype Operation: Renderer.`Protocol` & ~Copyable
         where Operation.Input == Self, Operation.Context: ~Copyable & ~Escapable

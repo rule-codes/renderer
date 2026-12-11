@@ -51,7 +51,6 @@
 
         @inlinable public func list(kind: Renderer.Document.Semantic.List) { _list(kind, nil) }
 
-        /// A list whose first item has the number `start`.
         @inlinable public func list(kind: Renderer.Document.Semantic.List, start: some BinaryInteger) {
             _list(kind, Int(clamping: start))
         }

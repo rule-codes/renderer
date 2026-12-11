@@ -2,9 +2,6 @@
     public import Renderer_Document
 
     extension Fixture {
-        /// A leaf whose `_render` runs a complete nested `Context.render(_:)`
-        /// and then writes `tail`, so a test can see whether the nested render
-        /// left the outer render's pending work alone.
         public struct Nested<Inner: Renderer.Document.View>: Renderer.Document.View {
             public let inner: Inner
             public let tail: String
