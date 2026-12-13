@@ -75,25 +75,6 @@
             whitespace: Renderer.Document.Element.Whitespace
         ) { _element(tagName, display == .block, kind == .void, whitespace == .preserved) }
 
-        @available(
-            *,
-            deprecated,
-            message: "rewrite: element(tagName: $0, display: $1 ? .block : .inline, kind: $2 ? .void : .normal, whitespace: $3 ? .preserved : .collapsed)"
-        )
-        @inlinable public func element(
-            tagName: String,
-            block isBlock: Bool,
-            void isVoid: Bool,
-            preformatted: Bool
-        ) {
-            element(
-                tagName: tagName,
-                display: isBlock ? .block : .inline,
-                kind: isVoid ? .void : .normal,
-                whitespace: preformatted ? .preserved : .collapsed
-            )
-        }
-
         @inlinable public func style() { _style() }
 
         @inlinable public func identity(_ identity: Renderer.Document.Identity) { _identity(identity) }

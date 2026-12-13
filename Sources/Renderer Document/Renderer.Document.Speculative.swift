@@ -22,8 +22,5 @@
         @inlinable public func begin() { _begin() }
 
         @inlinable public func check(minimum: Cardinal) { _check(Int(clamping: minimum)) }
-
-        @available(*, deprecated, message: "rewrite: check(minimum: Cardinal(UInt(clamping: $0)))")
-        @inlinable public func check(fit minimumRequired: Int) { _check(minimumRequired) }
     }
 #endif
