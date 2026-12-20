@@ -38,8 +38,8 @@ let package = Package(
             name: "Renderer Document",
             dependencies: [
                 .target(name: "Renderer"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Byte"])),
             ],
             path: "Sources/Renderer Document"
         ),
@@ -53,7 +53,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Renderer Document"),
                 .target(name: "Renderer Document Test Support"),
-                .product(name: "Byte", package: "byte"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
             ],
             path: "Tests/Renderer Document Tests"
         ),
