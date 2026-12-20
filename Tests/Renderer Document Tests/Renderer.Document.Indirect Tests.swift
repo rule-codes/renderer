@@ -15,7 +15,7 @@
 
     extension `Renderer.Document.Indirect Tests`.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Indirect over Sendable content crosses an isolation boundary`() async {
             let indirect = Renderer.Document.Indirect(42)
             let task = Task { @Sendable in indirect.value }
