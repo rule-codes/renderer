@@ -1,12 +1,111 @@
 # renderer
 
-Use this package when a value must be written into a target the caller owns, such as a string, a byte buffer, an event log, or a `~Copyable` or `~Escapable` context, by an operation kept apart from the value. Start from ``Renderer.`Protocol` `` for the operation, `Renderer.Renderable` for a type that names its own operation, and `Renderer.Witness` for an operation made from a closure. To build a document from views and replay it to a backend as push, pop, text and break calls, use Renderer Document.
+Use this package when a value must be written into a target the caller owns, such as a string, a byte buffer, an event log, or a ~Copyable or ~Escapable context, by an operation kept apart from the value.
 
-## Laws
+Class: atom.
 
-- `Swift.Array`, `Swift.Optional` and `Pair.Pair<First, Second>` run their operations in order (array index, then `first` before `second`). Each operation gets the same borrowed input and the same context.
-- Pair composition is associative. An empty array or a `nil` optional is a left and right identity. Regrouping pairs, or flattening them into an array, gives the same effects and the same failure.
-- The first failure stops a composition: later operations do not run. Effects already written to the context stay there, because nothing is rolled back.
-- A present optional behaves exactly like the operation it wraps, failure included.
-- `Renderer.Witness` calls its closure exactly once per `render`.
-- `Empty.Empty<Element>.Renderer` never writes and never throws. It never reads `Element.renderer`, so the element's operation is never constructed or invoked. Composed with a pair over the same input, it is an identity.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/renderer", branch: "main")`
+- `.product(name: "Renderer", package: "renderer")`
+- `.product(name: "Renderer Document", package: "renderer")`
+- `.product(name: "Renderer Document Test Support", package: "renderer")`
+
+## Products
+
+- `Renderer` (library)
+- `Renderer Document` (library)
+- `Renderer Document Test Support` (library)
+
+## Traits
+
+- `Byte`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Renderer
+
+- `Array.Context` (typealias)
+- `Array.Failure` (typealias)
+- `Array.Input` (typealias)
+- `Empty.Renderer` (struct)
+- `Optional.Context` (typealias)
+- `Optional.Failure` (typealias)
+- `Optional.Input` (typealias)
+- `Pair.Context` (typealias)
+- `Pair.Failure` (typealias)
+- `Pair.Input` (typealias)
+- `Renderer` (enum)
+- `Renderer.Protocol` (protocol)
+- `Renderer.Renderable` (protocol)
+- `Renderer.Witness` (struct)
+
+### Renderer_Document
+
+- `Array.Body` (typealias)
+- `Never.Body` (typealias)
+- `Optional.Body` (typealias)
+- `Renderer.Document` (enum)
+- `Renderer.Document.Action` (enum)
+- `Renderer.Document.Action.Break` (enum)
+- `Renderer.Document.Action.Pop` (enum)
+- `Renderer.Document.Action.Push` (enum)
+- `Renderer.Document.Break` (struct)
+- `Renderer.Document.Builder` (enum)
+- `Renderer.Document.Conditional` (enum)
+- `Renderer.Document.Conditional.Body` (typealias)
+- `Renderer.Document.Context` (struct)
+- `Renderer.Document.Element` (enum)
+- `Renderer.Document.Element.Display` (enum)
+- `Renderer.Document.Element.Kind` (enum)
+- `Renderer.Document.Element.Whitespace` (enum)
+- `Renderer.Document.Empty` (struct)
+- `Renderer.Document.Empty.Body` (typealias)
+- `Renderer.Document.Event` (struct)
+- `Renderer.Document.ForEach` (struct)
+- `Renderer.Document.ForEach.Body` (typealias)
+- `Renderer.Document.Group` (struct)
+- `Renderer.Document.Identity` (struct)
+- `Renderer.Document.Indirect` (class)
+- `Renderer.Document.Listener` (struct)
+- `Renderer.Document.Machine` (enum)
+- `Renderer.Document.Pair` (struct)
+- `Renderer.Document.Pair.Body` (typealias)
+- `Renderer.Document.Pop` (struct)
+- `Renderer.Document.Push` (struct)
+- `Renderer.Document.Semantic` (enum)
+- `Renderer.Document.Semantic.Block` (enum)
+- `Renderer.Document.Semantic.Inline` (enum)
+- `Renderer.Document.Semantic.List` (enum)
+- `Renderer.Document.Speculative` (struct)
+- `Renderer.Document.Style` (struct)
+- `Renderer.Document.Style.Color` (enum)
+- `Renderer.Document.Style.Font` (struct)
+- `Renderer.Document.Style.Font.Weight` (enum)
+- `Renderer.Document.View` (protocol)
+
+### Renderer_Document_Test_Support
+
+- `Fixture` (enum)
+- `Fixture.Block` (struct)
+- `Fixture.Block.Body` (typealias)
+- `Fixture.Break` (struct)
+- `Fixture.Break.Body` (typealias)
+- `Fixture.Nested` (struct)
+- `Fixture.Nested.Body` (typealias)
+- `Fixture.Text` (struct)
+- `Fixture.Text.Body` (typealias)
+- `Renderer.Document.Recording` (enum)
+- `Renderer.Document.Recording.Event` (enum)
+- `Renderer.Document.Recording.Event.Break` (enum)
+- `Renderer.Document.Recording.State` (class)
