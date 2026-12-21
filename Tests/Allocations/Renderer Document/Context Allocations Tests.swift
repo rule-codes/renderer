@@ -34,7 +34,7 @@
             Self.record("Renderer.Document.Push.identity(_:)", expected: 0) {
                 Self.push.identity(identity)
             }
-            Self.record("Renderer.Document.Builder.buildBlock(_:)", expected: 1) {
+            Self.record("Renderer.Document.Builder.buildBlock(_: repeat each Content)", expected: 1) {
                 Benchmark.consume(Renderer.Document.Builder.buildBlock(Renderer.Document.Empty(), Renderer.Document.Empty()))
             }
         }
@@ -46,8 +46,10 @@
             Self.record("Renderer.Document.Context.apply(inlineStyle:)", expected: 0) {
                 Benchmark.consume(context.apply(inlineStyle: 1))
             }
-            Self.record("Renderer.Document.Context.interpret(_:)", expected: 0) {
+            Self.record("Renderer.Document.Context.interpret(_: Renderer.Document.Action)", expected: 0) {
                 context.interpret(.text("a"))
+            }
+            Self.record("Renderer.Document.Context.interpret(_: [Renderer.Document.Action])", expected: 0) {
                 context.interpret(actions)
             }
             Self.record("Renderer.Document.Context.render(_:)", expected: 0) {
