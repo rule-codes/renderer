@@ -1,36 +1,6 @@
 #if Byte
     public import Renderer_Document
 
-    extension Renderer.Document.Style.Font: Equatable {
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.size == rhs.size && lhs.weight == rhs.weight
-        }
-    }
-
-    extension Renderer.Document.Style: Equatable {
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.font == rhs.font
-                && lhs.color == rhs.color
-                && lhs.margin == rhs.margin
-        }
-    }
-
-    extension Renderer.Document.Semantic.Block: Equatable {
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            switch (lhs, rhs) {
-            case (.heading(let a), .heading(let b)): a == b
-            case (.paragraph, .paragraph): true
-            case (.blockquote, .blockquote): true
-            case (.section, .section): true
-            case (.pre, .pre): true
-            case (.table, .table): true
-            case (.row, .row): true
-            case (.cell(let a), .cell(let b)): a == b
-            default: false
-            }
-        }
-    }
-
     extension Renderer.Document {
         public enum Recording {
             public final class State {

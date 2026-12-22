@@ -3,7 +3,7 @@
 
     extension Renderer.Document {
 
-        public struct Style: Sendable {
+        public struct Style: Hashable, Sendable {
 
             public var font: Font
 

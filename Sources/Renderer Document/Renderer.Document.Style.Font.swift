@@ -3,7 +3,7 @@
 
     extension Renderer.Document.Style {
 
-        public struct Font: Sendable {
+        public struct Font: Hashable, Sendable {
 
             public var size: Float?
 
