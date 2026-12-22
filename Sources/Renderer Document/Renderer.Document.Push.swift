@@ -55,13 +55,6 @@
             _list(kind, Int(clamping: start))
         }
 
-        @available(
-            *,
-            deprecated,
-            message: "use list(kind:) for no start and list(kind:start:) with a number; an optional start is unwrapped first"
-        )
-        @inlinable public func list(kind: Renderer.Document.Semantic.List, start: Int?) { _list(kind, start) }
-
         @inlinable public func item() { _item() }
 
         @inlinable public func link(_ destination: String) { _link(destination) }

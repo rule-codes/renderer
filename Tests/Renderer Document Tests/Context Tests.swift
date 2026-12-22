@@ -213,6 +213,35 @@
         }
 
         @Test
+        func `inline styles, splices and speculation reach the operations the context was given`() {
+            var styles: [String] = []
+            var spliced = 0
+            var speculation: [Int] = []
+            let context = Renderer.Document.Context(
+                text: { _ in },
+                break: .init(line: {}, thematic: {}, page: {}),
+                image: { _, _ in },
+                push: .init(block: { _, _ in }, inline: { _, _ in }, list: { _, _ in }, item: {}, link: { _ in }),
+                pop: .init(block: {}, inline: {}, list: {}, item: {}, link: {}),
+                applyInlineStyle: { property in
+                    guard let style = property as? String else { return false }
+                    styles.append(style)
+                    return true
+                },
+                speculative: .init(begin: { speculation.append(0) }, check: { speculation.append($0) }),
+                spliceActions: { spliced += $0.count }
+            )
+            let applied = [context.apply(inlineStyle: "color:red"), context.apply(inlineStyle: 1)]
+            #expect(applied == [true, false])
+            #expect(styles == ["color:red"])
+            context.splice([.text("a"), .text("b")])
+            #expect(spliced == 2)
+            context.speculative.begin()
+            context.speculative.check(minimum: 3)
+            #expect(speculation == [0, 3])
+        }
+
+        @Test
         func `registerStyle records declaration`() {
             let state = Renderer.Document.Recording.State()
             let ctx = Renderer.Document.Context.recording(into: state)
@@ -258,6 +287,35 @@
             let ctx = Renderer.Document.Context.recording(into: state)
             ctx.push.list(kind: .ordered)
             #expect(state.events[0] == .pushList(kind: .ordered, start: nil))
+        }
+
+        @Test
+        func `a context with only the required operations ignores the optional ones`() {
+            var texts: [String] = []
+            var context = Renderer.Document.Context(
+                text: { texts.append($0) },
+                break: .init(line: {}, thematic: {}, page: {}),
+                image: { _, _ in },
+                push: .init(block: { _, _ in }, inline: { _, _ in }, list: { _, _ in }, item: {}, link: { _ in }),
+                pop: .init(block: {}, inline: {}, list: {}, item: {}, link: {})
+            )
+            context.interpret([
+                .text("before"),
+                .push(.attributes), .attribute(set: "id", value: "a"), .class(add: "b"), .pop(.attributes),
+                .push(.element(tagName: "p", isBlock: true, isVoid: false, isPreElement: false)), .raw([Byte(0x20)]),
+                .pop(.element(isBlock: true)),
+                .push(.style), .style(register: "color:red", atRule: nil, selector: nil, pseudo: nil), .pop(.style),
+                .push(.identity(Renderer.Document.Identity(1))), .pop(.identity),
+            ])
+            context.speculative.begin()
+            context.speculative.check(minimum: 3)
+            context.splice([.text("spliced")])
+            context.text("after")
+            let name = context.register(style: "color:red", atRule: nil, selector: nil, pseudo: nil)
+            #expect(name == nil)
+            let applied = context.apply(inlineStyle: "color:red")
+            #expect(!applied)
+            #expect(texts == ["before", "after"])
         }
 
         @Test
