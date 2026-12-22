@@ -12,3 +12,6 @@ extension Empty.Renderer where Element: ~Copyable {
         into context: inout Element.Operation.Context
     ) throws(Element.Operation.Failure) {}
 }
+
+extension Empty.Renderer: Swift.Equatable where Element: ~Copyable {}
+extension Empty.Renderer: Swift.Hashable where Element: ~Copyable {}
