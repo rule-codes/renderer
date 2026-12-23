@@ -37,4 +37,10 @@
 
     extension Renderer.Document.Pair: Copyable where First: Copyable, Second: Copyable {}
     extension Renderer.Document.Pair: Sendable where First: Sendable & Copyable, Second: Sendable & Copyable {}
+
+    extension Renderer.Document.Pair: Equatable
+    where First: Equatable, Second: Equatable {}
+
+    extension Renderer.Document.Pair: Hashable
+    where First: Hashable, Second: Hashable {}
 #endif

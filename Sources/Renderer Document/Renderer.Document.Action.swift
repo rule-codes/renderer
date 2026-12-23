@@ -4,7 +4,7 @@
 
     extension Renderer.Document {
 
-        public enum Action: Sendable {
+        public enum Action: Sendable, Hashable {
             case push(Push)
             case pop(Pop)
             case `break`(Break)

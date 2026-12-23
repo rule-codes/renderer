@@ -3,7 +3,7 @@
 
     extension Renderer.Document.Action {
 
-        public enum Pop: Sendable {
+        public enum Pop: Sendable, Hashable {
             case block
             case inline
             case list

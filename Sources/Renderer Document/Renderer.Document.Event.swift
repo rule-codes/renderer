@@ -3,7 +3,7 @@
 
     extension Renderer.Document {
 
-        public struct Event: Sendable {
+        public struct Event: Sendable, Hashable {
 
             public var value: String
 

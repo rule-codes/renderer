@@ -2,7 +2,7 @@
     public import Renderer
 
     extension Renderer.Document {
-        public struct Empty: Renderer.Document.View, Sendable {
+        public struct Empty: Renderer.Document.View, Sendable, Hashable {
             public init() {}
         }
     }

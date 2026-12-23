@@ -30,4 +30,10 @@
     extension Renderer.Document.Conditional: Copyable where First: Copyable, Second: Copyable {}
     extension Renderer.Document.Conditional: Sendable
     where First: Sendable & Copyable, Second: Sendable & Copyable {}
+
+    extension Renderer.Document.Conditional: Equatable
+    where First: Equatable, Second: Equatable {}
+
+    extension Renderer.Document.Conditional: Hashable
+    where First: Hashable, Second: Hashable {}
 #endif

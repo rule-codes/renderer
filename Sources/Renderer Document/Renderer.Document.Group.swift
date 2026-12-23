@@ -21,4 +21,10 @@
     }
 
     extension Renderer.Document.Group: Sendable where Content: Sendable {}
+
+    extension Renderer.Document.Group: Equatable
+    where Content: Equatable {}
+
+    extension Renderer.Document.Group: Hashable
+    where Content: Hashable {}
 #endif
