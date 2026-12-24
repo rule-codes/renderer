@@ -8,6 +8,8 @@
 
             @usableFromInline var _stack: [Renderer.Document.Work] = unsafe []
 
+            @usableFromInline var _waiting: Renderer.Document.Waiting = .never
+
             public var text: (String) -> Void
 
             public var image: (_ source: String, _ alt: String) -> Void
@@ -183,29 +185,61 @@
         public mutating func render<V: Renderer.Document.View & ~Copyable>(_ view: borrowing V) {
             let marker = unsafe _stack.count
             unsafe _stack.reserveCapacity(marker + 64)
-            defer { _cleanupStack(above: marker) }
+            let waiting = _nest()
+            defer {
+                _cleanupStack(above: marker)
+                _unnest(waiting)
+            }
             V._render(view, context: &self)
             _drain(above: marker)
         }
 
+        @inlinable
+        mutating func _nest() -> Renderer.Document.Waiting {
+            let waiting = _waiting
+            if waiting == .possible { _waiting = .nested }
+            return waiting
+        }
+
+        @inlinable
+        mutating func _unnest(_ waiting: Renderer.Document.Waiting) {
+            if _waiting == .nested { _waiting = waiting }
+        }
+
+        mutating func _canWait() -> Bool {
+            if _waiting == .nested { _waiting = .missed }
+            return _waiting == .possible
+        }
+
         @usableFromInline
         mutating func _drain(above marker: Int) {
-            while unsafe _stack.count > marker {
-                let work = unsafe _stack.removeLast()
-                switch unsafe work {
-                case .render(let pointer, let thunk):
-                    unsafe thunk.dispatch(pointer, &self)
-                    unsafe thunk.destroy(pointer)
+            while unsafe _stack.count > marker { _step() }
+        }
 
-                case .action(let action):
+        @inline(__always)
+        mutating func _step() {
+            let work = unsafe _stack.removeLast()
+            switch unsafe work {
+            case .render(let pointer, let thunk):
+                unsafe thunk.dispatch(pointer, &self)
+                unsafe thunk.destroy(pointer)
+
+            case .action(let action):
+                interpret(action)
+
+            case .frame(let frame):
+                switch frame {
+                case .closeScope(let action):
                     interpret(action)
-
-                case .frame(let frame):
-                    switch frame {
-                    case .closeScope(let action):
-                        interpret(action)
-                    }
                 }
+
+            #if !hasFeature(Embedded)
+                case .resume(let render):
+                    render(&self)
+
+                case .awaited:
+                    _waiting = .missed
+            #endif
             }
         }
 

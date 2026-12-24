@@ -28,6 +28,8 @@
             context: inout Renderer.Document.Context
         ) {
             let marker = context._stackDepth
+            let waiting = context._nest()
+            defer { context._unnest(waiting) }
             First._render(view.first, context: &context)
             context._drain(above: marker)
             Second._render(view.second, context: &context)
