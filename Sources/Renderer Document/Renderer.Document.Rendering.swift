@@ -13,12 +13,6 @@
                 self.context._waiting = .possible
                 V._render(view, context: &self.context)
             }
-
-            deinit {
-                for unsafe work in unsafe context._stack {
-                    if case .render(let pointer, let thunk) = unsafe work { unsafe thunk.destroy(pointer) }
-                }
-            }
         }
     }
 
@@ -30,7 +24,8 @@
                 guard let work = unsafe context._stack.last else { return .end }
                 if case .awaited = unsafe work { return .awaited }
                 if enough() { return .enough }
-                context._step()
+                unsafe context._stack.removeLast()
+                unsafe context._perform(work)
             }
         }
 

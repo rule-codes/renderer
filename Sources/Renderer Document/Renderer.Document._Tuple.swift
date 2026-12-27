@@ -25,13 +25,11 @@
 
             public typealias Body = Never
 
-            public var body: Never { Self.unrendered }
-
             public static func _render(
                 _ view: borrowing Self,
                 context: inout Renderer.Document.Context
             ) {
-                let marker = context._stackDepth
+                let marker = unsafe context._stack.count
                 func push<V: Renderer.Document.View>(_ v: V, _ ctx: inout Renderer.Document.Context) {
                     let pointer = UnsafeMutablePointer<V>.allocate(capacity: 1)
                     unsafe pointer.initialize(to: v)
@@ -43,7 +41,7 @@
                     )
                 }
                 repeat push(each view.content, &context)
-                context._reverseAbove(marker)
+                context._reverse(above: marker)
             }
         }
 

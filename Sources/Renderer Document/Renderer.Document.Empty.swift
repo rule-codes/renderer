@@ -8,9 +8,9 @@
     }
 
     extension Renderer.Document.Empty {
-        public typealias Body = Never
+        public typealias Body = Self
 
-        public var body: Never { Self.unrendered }
+        public var body: Self { self }
 
         public static func _render(
             _ view: borrowing Self,

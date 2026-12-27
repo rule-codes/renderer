@@ -65,6 +65,11 @@
 
     extension `Renderer.Document.View Tests`.`Edge Case` {
         @Test
+        func `the body of an empty view is empty too`() {
+            #expect(render(Renderer.Document.Empty().body).isEmpty)
+        }
+
+        @Test
         func `empty string text leaf produces text event with empty string`() {
             let events = render(Fixture.Text(""))
             #expect(events == [.text("")])

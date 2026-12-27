@@ -66,6 +66,12 @@
                 self._spliceActions = spliceActions
                 self._listen = listen
             }
+
+            deinit {
+                for unsafe work in unsafe _stack {
+                    if case .render(let pointer, let thunk) = unsafe work { unsafe thunk.destroy(pointer) }
+                }
+            }
         }
     }
 
@@ -186,10 +192,7 @@
             let marker = unsafe _stack.count
             unsafe _stack.reserveCapacity(marker + 64)
             let waiting = _nest()
-            defer {
-                _cleanupStack(above: marker)
-                _unnest(waiting)
-            }
+            defer { _unnest(waiting) }
             V._render(view, context: &self)
             _drain(above: marker)
         }
@@ -213,12 +216,11 @@
 
         @usableFromInline
         mutating func _drain(above marker: Int) {
-            while unsafe _stack.count > marker { _step() }
+            while unsafe _stack.count > marker, let work = unsafe _stack.popLast() { unsafe _perform(work) }
         }
 
         @inline(__always)
-        mutating func _step() {
-            let work = unsafe _stack.removeLast()
+        mutating func _perform(_ work: Renderer.Document.Work) {
             switch unsafe work {
             case .render(let pointer, let thunk):
                 unsafe thunk.dispatch(pointer, &self)
@@ -243,16 +245,6 @@
             }
         }
 
-        @usableFromInline
-        mutating func _cleanupStack(above marker: Int) {
-            for unsafe work in unsafe _stack[marker...] {
-                if case .render(let pointer, let thunk) = unsafe work {
-                    unsafe thunk.destroy(pointer)
-                }
-            }
-            unsafe _stack.removeSubrange(marker...)
-        }
-
         @inlinable
         public mutating func open(
             push: Renderer.Document.Action.Push,
@@ -262,11 +254,7 @@
             unsafe _stack.append(.frame(.closeScope(.pop(pop))))
         }
 
-        @usableFromInline
-        var _stackDepth: Int { unsafe _stack.count }
-
-        @usableFromInline
-        mutating func _reverseAbove(_ marker: Int) {
+        mutating func _reverse(above marker: Int) {
             unsafe _stack[marker...].reverse()
         }
     }

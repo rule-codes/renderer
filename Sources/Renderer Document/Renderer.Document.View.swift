@@ -35,7 +35,7 @@
 
     extension Renderer.Document.View where Self: ~Copyable, Body == Never {
 
-        static var unrendered: Never {
+        public var body: Never {
             fatalError("A view whose Body is Never has no body; rendering is performed by _render")
         }
     }
@@ -44,6 +44,6 @@
 
         public typealias Body = Never
 
-        public var body: Never { Self.unrendered }
+        public var body: Never { self }
     }
 #endif

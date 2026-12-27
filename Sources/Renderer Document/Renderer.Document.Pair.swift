@@ -21,13 +21,11 @@
 
         public typealias Body = Never
 
-        public var body: Never { Self.unrendered }
-
         public static func _render(
             _ view: borrowing Self,
             context: inout Renderer.Document.Context
         ) {
-            let marker = context._stackDepth
+            let marker = unsafe context._stack.count
             let waiting = context._nest()
             defer { context._unnest(waiting) }
             First._render(view.first, context: &context)

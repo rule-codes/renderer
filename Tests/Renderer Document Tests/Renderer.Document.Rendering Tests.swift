@@ -209,4 +209,83 @@
             #expect(left == nil)
         }
     }
+
+    private struct Around<Content: Renderer.Document.View>: Renderer.Document.View {
+        let content: Content
+        var body: Content { content }
+    }
+
+    private func text(cancelling: Bool, throwing: Bool) throws(Refused) -> Fixture.Text {
+        if cancelling { unsafe withUnsafeCurrentTask { unsafe $0?.cancel() } }
+        if throwing { throw Refused() }
+        return Fixture.Text("content")
+    }
+
+    private func failure<V: Renderer.Document.View>(awaiting view: V) async -> Renderer.Document.Rendering.Failure? {
+        do throws(Renderer.Document.Rendering.Failure) {
+            _ = try await events(awaiting: view)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    extension `Renderer.Document.Rendering Tests` {
+        @Test
+        func `awaited content in one go leaves its placeholder and says that it is nested`() throws {
+            let state = Renderer.Document.Recording.State()
+            let awaited = Renderer.Document.Awaited(content: { Fixture.Text("content") }, placeholder: { Fixture.Text("soon") })
+            var rendering = Renderer.Document.Rendering(Fixture.Nested(tail: "tail") { awaited }, into: .recording(into: state))
+            var isNested = false
+            do throws(Renderer.Document.Rendering.Failure) {
+                _ = try rendering.advance(until: { false })
+            } catch {
+                if case .nested = error { isNested = true }
+            }
+            #expect(isNested)
+            #expect(state.events == [.text("soon"), .text("tail")])
+        }
+
+        @Test
+        func `neither half of a pair can await, however deep the content stands`() async {
+            let deep = Around(content: Renderer.Document.Awaited { Fixture.Text("content") })
+            let first = await failure(awaiting: Renderer.Document.Pair(first: deep, second: Fixture.Text("b")))
+            let second = await failure(awaiting: Renderer.Document.Pair(first: Fixture.Text("a"), second: deep))
+            for failure in [first, second] {
+                guard case .nested? = failure else {
+                    Issue.record("the pair awaited its content")
+                    continue
+                }
+            }
+        }
+
+        @Test
+        func `content after a pair is awaited`() async throws {
+            let view = build {
+                Renderer.Document.Pair(first: Fixture.Text("a"), second: Fixture.Text("b"))
+                Renderer.Document.Awaited { Fixture.Text("content") }
+            }
+            #expect(try await events(awaiting: view) == [.text("a"), .text("b"), .text("content")])
+        }
+
+        @Test
+        func `awaited content that throws ends the rendering with its error`() async {
+            let view = Renderer.Document.Awaited { () async throws(Refused) in try text(cancelling: false, throwing: true) }
+            guard case .content(let error)? = await failure(awaiting: view) else {
+                Issue.record("the content's error is missing")
+                return
+            }
+            #expect(error as? Refused == Refused())
+        }
+
+        @Test(arguments: [false, true])
+        func `a task cancelled while it awaits content ends as cancelled`(throwing: Bool) async {
+            let task = Task { () -> Bool in
+                let view = Renderer.Document.Awaited { () async throws(Refused) in try text(cancelling: true, throwing: throwing) }
+                guard case .cancelled? = await failure(awaiting: view) else { return false }
+                return true
+            }
+            #expect(await task.value)
+        }
+    }
 #endif

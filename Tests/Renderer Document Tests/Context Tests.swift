@@ -639,4 +639,80 @@
             )
         }
     }
+
+    extension `Renderer.Document.Context Tests`.Interpret {
+        @Test
+        func `interpret keeps the start of a list and the kind of an element`() {
+            let actions: [Renderer.Document.Action] = [
+                .push(.list(kind: .ordered, start: 3)), .pop(.list),
+                .push(.element(tagName: "br", isBlock: false, isVoid: true, isPreElement: true)),
+                .pop(.element(isBlock: false)),
+            ]
+            let state = Renderer.Document.Recording.State()
+            var ctx = Renderer.Document.Context.recording(into: state)
+            ctx.interpret(actions)
+            #expect(
+                state.events == [
+                    .pushList(kind: .ordered, start: 3), .popList,
+                    .pushElement(tagName: "br", isBlock: false, isVoid: true, isPreElement: true),
+                    .popElement(isBlock: false),
+                ]
+            )
+        }
+    }
+
+    private final class Holder {
+        var context: Renderer.Document.Context
+        init(_ context: consuming Renderer.Document.Context) { self.context = context }
+    }
+
+    private struct Exchange<Content: Renderer.Document.View>: Renderer.Document.View {
+        let holder: Holder
+        let content: Content
+
+        typealias Body = Never
+
+        static func _render(_ view: borrowing Self, context: inout Renderer.Document.Context) {
+            Content._render(view.content, context: &context)
+            swap(&view.holder.context, &context)
+        }
+    }
+
+    extension `Renderer.Document.Context Tests`.`Edge Case` {
+        @Test
+        func `a view that puts another context in place writes on into that one`() {
+            let before = Renderer.Document.Recording.State()
+            let after = Renderer.Document.Recording.State()
+            let exchange = Exchange(holder: Holder(.recording(into: after)), content: Fixture.Text("inner"))
+            var context = Renderer.Document.Context.recording(into: before)
+            context.render(
+                build {
+                    Fixture.Nested(tail: "tail") { exchange }
+                    Fixture.Text("pending")
+                }
+            )
+            #expect(before.events == [.text("inner")])
+            #expect(after.events == [.text("tail")])
+        }
+
+        #if !hasFeature(Embedded)
+            @Test
+            func `a context rendered in one go passes over content it still awaits`() {
+                let state = Renderer.Document.Recording.State()
+                let holder = Holder(.recording(into: state))
+                let awaited = Renderer.Document.Awaited { Fixture.Text("content") }
+                _ = Renderer.Document.Rendering(Exchange(holder: holder, content: awaited), into: .recording(into: state))
+                var context = Renderer.Document.Context.recording(into: state)
+                context.render(Exchange(holder: holder, content: Fixture.Text("text")))
+                #expect(state.events == [.text("text")])
+            }
+        #endif
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `a view without a body stops the process when its body is asked`() async {
+                await #expect(processExitsWith: .failure) { _ = [Fixture.Text("a")].body }
+            }
+        #endif
+    }
 #endif
