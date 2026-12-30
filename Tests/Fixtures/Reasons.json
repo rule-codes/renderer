@@ -1,16 +1,16 @@
 [
   {
     "place": "Sources/Renderer Document/Renderer.Document.View.swift body fatal",
-    "digest": "9e2086aa7d5a3d60-f7fd4d6a2c2e6f28",
+    "digest": "e1787da912c56337-3342c8cea27ef7b8",
     "claim": "precondition",
     "reason": "`body` is a requirement of the protocol `Renderer.Document.View`, whose getter can neither fail nor return nothing, and for a view whose `Body` is `Never` no value of that type exists. This one default is the only such place; it is reached only by code that asks such a view for its body, which includes the default `_render` where a view with that `Body` writes none of its own. An exit test in Context Tests.swift holds the stop.",
     "writer": 9726
   },
   {
     "place": "Sources/Renderer Document/Renderer.Document.Context.swift _reverse index",
-    "digest": "87a8eeb349f0b3f7-0a2307adbd06941a",
+    "digest": "218bcca51c032363-d524befa30503b06",
     "claim": "safe",
     "reason": "`marker` is at least 0 and at most the count. The two callers, `Array._render` and `Renderer.Document._Tuple._render`, each read it with `let marker = unsafe context._stack.count` and then only append to `_stack` before they call this function.",
-    "writer": 9726
+    "writer": 11698
   }
 ]
