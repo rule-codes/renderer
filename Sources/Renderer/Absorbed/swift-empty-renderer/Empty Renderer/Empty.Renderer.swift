@@ -15,3 +15,5 @@ extension Empty.Renderer where Element: ~Copyable {
 
 extension Empty.Renderer: Swift.Equatable where Element: ~Copyable {}
 extension Empty.Renderer: Swift.Hashable where Element: ~Copyable {}
+
+extension Empty.Renderer: Swift.Sendable {}
