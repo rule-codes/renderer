@@ -1,6 +1,7 @@
 #if Byte
     import Renderer_Document
     import Renderer_Document_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private final class MutableBox {
@@ -15,7 +16,7 @@
 
     extension `Renderer.Document.Indirect Tests`.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Indirect over Sendable content crosses an isolation boundary`() async {
             let indirect = Renderer.Document.Indirect(42)
             let task = Task { @Sendable in indirect.value }

@@ -24,6 +24,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -54,6 +55,7 @@ let package = Package(
                 .target(name: "Renderer Document"),
                 .target(name: "Renderer Document Test Support"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Byte"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Byte"])),
             ],
             path: "Tests/Renderer Document Tests"
         ),

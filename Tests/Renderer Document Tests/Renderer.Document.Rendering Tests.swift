@@ -1,9 +1,10 @@
 #if Byte && !hasFeature(Embedded)
     import Renderer_Document
     import Renderer_Document_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Renderer.Document.Rendering Tests` {}
 
     private struct Refused: Swift.Error, Equatable {}

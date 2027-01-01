@@ -27,7 +27,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a wait where nothing is awaited`() {
             // CEILING: the frames of the asynchronous call.
             Self.record("Renderer.Document.Rendering.wait()", expected: 2) {

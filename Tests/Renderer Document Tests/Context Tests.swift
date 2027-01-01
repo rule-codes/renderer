@@ -2,6 +2,7 @@
     import Byte
     import Renderer_Document
     import Renderer_Document_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -709,7 +710,7 @@
         #endif
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a view without a body stops the process when its body is asked`() async {
                 await #expect(processExitsWith: .failure) { _ = [Fixture.Text("a")].body }
             }
