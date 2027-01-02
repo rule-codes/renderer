@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Renderer", targets: ["Renderer"]),
+        .library(name: "Renderer Test Support", targets: ["Renderer Test Support"]),
         .library(name: "Renderer Document", targets: ["Renderer Document"]),
         .library(name: "Renderer Document Test Support", targets: ["Renderer Document Test Support"]),
     ],
@@ -34,7 +35,15 @@ let package = Package(
                 .product(name: "Pair", package: "pair"),
             ]
         ),
-        .testTarget(name: "Renderer Tests", dependencies: [.target(name: "Renderer")]),
+        .target(
+            name: "Renderer Test Support",
+            dependencies: [.target(name: "Renderer")],
+            path: "Tests/Renderer Test Support"
+        ),
+        .testTarget(
+            name: "Renderer Tests",
+            dependencies: [.target(name: "Renderer"), .target(name: "Renderer Test Support")]
+        ),
         .target(
             name: "Renderer Document",
             dependencies: [
